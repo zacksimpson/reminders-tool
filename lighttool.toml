@@ -1,7 +1,7 @@
 [tool]
 id = "com.zacksimpson.reminders"
 label = "Reminders"
-versionCode = 11
+versionCode = 12
 versionName = "2.0.0"
 orientation = "portrait"
 # internet and network state are for phone to desktop sync over firebase's rest apis.
