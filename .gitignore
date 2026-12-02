@@ -1,5 +1,5 @@
 # Gradle / Android build output
-/build/
+build/
 .gradle/
 *.apk
 *.aab
