@@ -148,9 +148,9 @@ class RemindersLogicTest {
     @Test
     fun `spawn returns null for non-recurring or dateless task`() {
         val plain = task("a", "inbox", 0)
-        assertNull(RemindersLogic.spawnNextOccurrence(plain, LocalDate.now(), { "x" }, { 0L }))
+        assertNull(RemindersLogic.spawnNextOccurrence(plain, LocalDate.now(), { 0L }))
         val recurringNoDate = plain.copy(recurrence = everyDay)
-        assertNull(RemindersLogic.spawnNextOccurrence(recurringNoDate, LocalDate.now(), { "x" }, { 0L }))
+        assertNull(RemindersLogic.spawnNextOccurrence(recurringNoDate, LocalDate.now(), { 0L }))
     }
 
     @Test
@@ -168,8 +168,8 @@ class RemindersLogicTest {
             createdAt = 1L,
             order = 4,
         )
-        val next = RemindersLogic.spawnNextOccurrence(original, LocalDate.of(2026, 1, 1), { "new-id" }, { 999L })!!
-        assertEquals("new-id", next.id)
+        val next = RemindersLogic.spawnNextOccurrence(original, LocalDate.of(2026, 1, 1), { 999L })!!
+        assertEquals(RemindersLogic.nextOccurrenceId(original.id), next.id)
         assertEquals("Water plants", next.title)
         assertEquals("home", next.listId)
         assertEquals("09:00", next.time)
@@ -251,5 +251,12 @@ class RemindersLogicTest {
         assertFailsWith<Exception> {
             appJson.decodeFromString(ListSerializer(Task.serializer()), "{ not valid json ]")
         }
+    }
+
+    @Test
+    fun nextOccurrenceIdCountsUpFromTheFirstId() {
+        assertEquals("abc-123_r2", RemindersLogic.nextOccurrenceId("abc-123"))
+        assertEquals("abc-123_r3", RemindersLogic.nextOccurrenceId("abc-123_r2"))
+        assertEquals("abc-123_r10", RemindersLogic.nextOccurrenceId("abc-123_r9"))
     }
 }

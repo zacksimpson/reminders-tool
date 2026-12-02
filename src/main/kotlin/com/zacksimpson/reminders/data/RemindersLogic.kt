@@ -72,19 +72,26 @@ internal object RemindersLogic {
         return units[(units.indexOf(unit) + 1) % units.size]
     }
 
+    /** id of the occurrence after [id]. reminders-web uses the same rule, so both
+     *  devices completing one task end up with one follow-up instead of two. */
+    fun nextOccurrenceId(id: String): String {
+        val match = Regex("(.+)_r(\\d+)").matchEntire(id) ?: return "${id}_r2"
+        val (base, count) = match.destructured
+        return "${base}_r${count.toLong() + 1}"
+    }
+
     /** follow-up task spawned when a dated recurring task is completed, or null if it
      *  isn't one. carries over title/list/time/recurrence and subtasks (reset to
      *  incomplete). */
     fun spawnNextOccurrence(
         task: Task,
         today: LocalDate,
-        newId: () -> String,
         now: () -> Long,
     ): Task? {
         val date = task.date ?: return null
         val recurrence = task.recurrence ?: return null
         return Task(
-            id = newId(),
+            id = nextOccurrenceId(task.id),
             title = task.title,
             listId = task.listId,
             date = nextOccurrenceDate(date, recurrence, today),

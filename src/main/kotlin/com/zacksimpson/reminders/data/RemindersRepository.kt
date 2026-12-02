@@ -239,7 +239,9 @@ class RemindersRepository(private val dataStore: DataStore<Preferences>) {
             val updated = toggled.firstOrNull { it.id == id }
             var finalTasks = toggled
             if (updated != null && updated.completed) {
-                RemindersLogic.spawnNextOccurrence(updated, LocalDate.now(), ::generateId, ::now)
+                RemindersLogic.spawnNextOccurrence(updated, LocalDate.now(), ::now)
+                    // it may already exist from another device or an earlier completion
+                    ?.takeIf { next -> toggled.none { it.id == next.id } }
                     ?.let { finalTasks = toggled + it }
             }
             p.writeTasks(finalTasks)
