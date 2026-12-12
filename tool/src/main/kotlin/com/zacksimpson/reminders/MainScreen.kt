@@ -41,6 +41,8 @@ import com.zacksimpson.reminders.data.SYNC_JOB_KEY
 import com.zacksimpson.reminders.data.SYNC_NOW_TAG
 import com.zacksimpson.reminders.data.RECONCILE_JOB_KEY
 import com.zacksimpson.reminders.data.authStateIn
+import com.zacksimpson.reminders.data.listEntries
+import com.zacksimpson.reminders.data.moveEntry
 import com.zacksimpson.reminders.screens.AccountScreen
 import com.zacksimpson.reminders.screens.AddTaskScreen
 import com.zacksimpson.reminders.screens.ListAction
@@ -56,6 +58,7 @@ import com.zacksimpson.reminders.screens.TaskActionsScreen
 import com.zacksimpson.reminders.screens.TaskBehaviorsScreen
 import com.zacksimpson.reminders.screens.TaskDetailScreen
 import com.zacksimpson.reminders.screens.TodayTab
+import com.zacksimpson.reminders.screens.UpcomingScreen
 import com.zacksimpson.reminders.screens.timeFormatKey
 import com.zacksimpson.reminders.ui.RemindersTheme
 import com.zacksimpson.reminders.ui.TextEditorRequest
@@ -219,12 +222,13 @@ class MainViewModel(
         listsReordering.value = false
     }
 
-    fun moveListUp(id: String) {
-        viewModelScope.launch { repo.moveListUp(id) }
-    }
-
-    fun moveListDown(id: String) {
-        viewModelScope.launch { repo.moveListDown(id) }
+    /** moves a stored list or the upcoming row one slot, saved in the synced list order */
+    fun moveListEntry(id: String, delta: Int) {
+        val data = (state.value as? DataState.Ready)?.data ?: return
+        viewModelScope.launch {
+            val moved = moveEntry(listEntries(data.lists, data.settings.listOrder), id, delta)
+            repo.setListOrder(moved.map { it.id })
+        }
     }
 
     override fun onCleared() {
@@ -308,6 +312,11 @@ class MainScreen(sealedActivity: SealedLightActivity) :
                                     },
                                 )
                             },
+                            onLongPressUpcoming = { viewModel.startListsReordering() },
+                            onOpenUpcoming = {
+                                val data = (viewModel.state.value as? DataState.Ready)?.data
+                                navigateTo(screenFactory = { UpcomingScreen(it, initialData = data) })
+                            },
                             onOpenList = { list ->
                                 val data = (viewModel.state.value as? DataState.Ready)?.data
                                 navigateTo(screenFactory = { ListDetailScreen(it, list.id, list.title, initialData = data) })
@@ -323,8 +332,8 @@ class MainScreen(sealedActivity: SealedLightActivity) :
                                 )
                             },
                             onStopReordering = { viewModel.stopListsReordering() },
-                            onMoveListUp = { viewModel.moveListUp(it) },
-                            onMoveListDown = { viewModel.moveListDown(it) },
+                            onMoveListUp = { viewModel.moveListEntry(it, -1) },
+                            onMoveListDown = { viewModel.moveListEntry(it, +1) },
                         )
 
                         Tab.TODAY -> TodayTab(

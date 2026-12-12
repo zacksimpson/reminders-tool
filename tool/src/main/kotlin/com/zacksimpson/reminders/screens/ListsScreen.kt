@@ -19,20 +19,25 @@ import com.thelightphone.sdk.ui.LightTopBarCenter
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.zacksimpson.reminders.DataState
 import com.zacksimpson.reminders.R
+import com.zacksimpson.reminders.data.ListEntry
 import com.zacksimpson.reminders.data.ReminderList
-import com.zacksimpson.reminders.data.RemindersLogic
+import com.zacksimpson.reminders.data.UPCOMING_TITLE
+import com.zacksimpson.reminders.data.listEntries
 import com.zacksimpson.reminders.ui.ReorderArrows
 
 /**
- * lists tab: header plus every list, sorted by order. tap a list to open it, long-press
- * for Rename/Reorder/Clear Completed/Delete, `+` to add one. in reorder mode, tap/long-press
- * are disabled and up/down arrows appear instead.
+ * lists tab: header plus every list sorted by order, with the built-in Upcoming row
+ * slotted in where the user put it. tap a list to open it, long-press for
+ * Rename/Reorder/Clear Completed/Delete (Upcoming goes straight to reordering), `+` to
+ * add one. in reorder mode, tap/long-press are disabled and up/down arrows appear instead.
  */
 @Composable
 fun ListsTab(
     state: DataState,
     isReordering: Boolean,
     onAddList: () -> Unit,
+    onOpenUpcoming: () -> Unit,
+    onLongPressUpcoming: () -> Unit,
     onOpenList: (ReminderList) -> Unit,
     onLongPressList: (ReminderList) -> Unit,
     onStopReordering: () -> Unit,
@@ -65,24 +70,37 @@ fun ListsTab(
             is DataState.Ready -> LightScrollView(
                 modifier = Modifier.fillMaxSize(),
             ) {
-                val sorted = RemindersLogic.applyOrder(
-                    state.data.lists,
-                    ReminderList::id,
-                    state.data.settings.listOrder,
-                ) { it.order }
-                sorted.forEachIndexed { index, list ->
+                val entries = listEntries(state.data.lists, state.data.settings.listOrder)
+                entries.forEachIndexed { index, entry ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         LightText(
-                            text = list.title,
+                            text = when (entry) {
+                                is ListEntry.Stored -> entry.list.title
+                                ListEntry.Upcoming -> UPCOMING_TITLE
+                            },
                             variant = LightTextVariant.Heading,
                             modifier = Modifier
                                 .weight(1f)
                                 .combinedClickable(
-                                    onClick = { if (!isReordering) onOpenList(list) },
-                                    onLongClick = if (isReordering) null else { { onLongPressList(list) } },
+                                    onClick = {
+                                        if (!isReordering) {
+                                            when (entry) {
+                                                is ListEntry.Stored -> onOpenList(entry.list)
+                                                ListEntry.Upcoming -> onOpenUpcoming()
+                                            }
+                                        }
+                                    },
+                                    onLongClick = if (isReordering) null else {
+                                        {
+                                            when (entry) {
+                                                is ListEntry.Stored -> onLongPressList(entry.list)
+                                                ListEntry.Upcoming -> onLongPressUpcoming()
+                                            }
+                                        }
+                                    },
                                 )
                                 .padding(
                                     start = 1.5f.gridUnitsAsDp(),
@@ -94,9 +112,9 @@ fun ListsTab(
                         if (isReordering) {
                             ReorderArrows(
                                 isFirst = index == 0,
-                                isLast = index == sorted.lastIndex,
-                                onMoveUp = { onMoveListUp(list.id) },
-                                onMoveDown = { onMoveListDown(list.id) },
+                                isLast = index == entries.lastIndex,
+                                onMoveUp = { onMoveListUp(entry.id) },
+                                onMoveDown = { onMoveListDown(entry.id) },
                             )
                         }
                     }
