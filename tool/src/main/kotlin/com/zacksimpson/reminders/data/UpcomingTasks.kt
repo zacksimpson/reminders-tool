@@ -17,16 +17,18 @@ private fun weekStart(date: LocalDate): LocalDate =
 
 private fun short(date: LocalDate) = date.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
+private fun full(date: LocalDate) = date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+
 private fun weekLabel(start: LocalDate): String {
     val end = start.plusDays(6)
-    val endText = if (end.month == start.month) "${end.dayOfMonth}" else "${short(end)} ${end.dayOfMonth}"
-    return "${short(start)} ${start.dayOfMonth} – $endText"
+    val endText = if (end.month == start.month) "${end.dayOfMonth}" else "${full(end)} ${end.dayOfMonth}"
+    return "${full(start)} ${start.dayOfMonth} – $endText"
 }
 
 /**
  * every open dated task grouped for the upcoming screen: one overdue group (only when
  * [showOverdue]), then a header per day for at least the next 7 days, then per week for
- * a few weeks, then per month for the rest of the year, then per year. weeks start on sunday.
+ * a few weeks, then per month through the end of next year (next year's carry the year), then per year. weeks start on sunday.
  */
 fun upcomingGroups(
     tasks: List<Task>,
@@ -53,7 +55,8 @@ fun upcomingGroups(
         date <= daysEnd ->
             "${date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}, ${short(date)} ${date.dayOfMonth}"
         date <= weeksEnd -> weekLabel(weekStart(date))
-        date.year == today.year -> date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+        date.year == today.year -> full(date)
+        date.year == today.year + 1 -> "${full(date)} ${date.year}"
         else -> date.year.toString()
     }
 
@@ -65,7 +68,7 @@ fun upcomingGroups(
         if (last != null && last.title == title && title != "Overdue") {
             groups[groups.lastIndex] = last.copy(tasks = last.tasks + task)
         } else {
-            groups += UpcomingGroup(title, listOf(task), showYear = date.year != today.year && date > weeksEnd)
+            groups += UpcomingGroup(title, listOf(task), showYear = date.year > today.year + 1)
         }
     }
     return groups

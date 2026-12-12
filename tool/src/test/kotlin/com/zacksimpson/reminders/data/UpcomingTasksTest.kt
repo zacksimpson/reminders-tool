@@ -45,11 +45,12 @@ class UpcomingTasksTest {
             task("h", "2026-04-21"),
             task("i", "2026-12-31"),
             task("j", "2027-02-03"),
+            task("k", "2028-05-01"),
         )
         assertEquals(
             listOf(
                 "Overdue", "Today", "Tomorrow", "Monday, Mar 16", "Saturday, Mar 21",
-                "Mar 22 – 28", "Mar 29 – Apr 4", "April", "December", "2027",
+                "March 22 – 28", "March 29 – April 4", "April", "December", "February 2027", "2028",
             ),
             titles(tasks),
         )
@@ -87,9 +88,9 @@ class UpcomingTasksTest {
     @Test
     fun weeksStartOnSunday() {
         // sunday starts a new week, saturday ends the one before it
-        assertEquals(listOf("Mar 22 – 28"), titles(listOf(task("a", "2026-03-22"))))
-        assertEquals(listOf("Mar 22 – 28"), titles(listOf(task("a", "2026-03-28"))))
-        assertEquals(listOf("Mar 29 – Apr 4"), titles(listOf(task("a", "2026-03-29"))))
+        assertEquals(listOf("March 22 – 28"), titles(listOf(task("a", "2026-03-22"))))
+        assertEquals(listOf("March 22 – 28"), titles(listOf(task("a", "2026-03-28"))))
+        assertEquals(listOf("March 29 – April 4"), titles(listOf(task("a", "2026-03-29"))))
     }
 
     @Test
@@ -97,7 +98,7 @@ class UpcomingTasksTest {
         // today is a monday, so day headers run through the saturday of the next week
         val monday = LocalDate.of(2026, 3, 16)
         assertEquals(listOf("Saturday, Mar 28"), titles(listOf(task("a", "2026-03-28")), now = monday))
-        assertEquals(listOf("Mar 29 – Apr 4"), titles(listOf(task("a", "2026-03-29")), now = monday))
+        assertEquals(listOf("March 29 – April 4"), titles(listOf(task("a", "2026-03-29")), now = monday))
     }
 
     @Test
@@ -105,13 +106,14 @@ class UpcomingTasksTest {
         val december = LocalDate.of(2026, 12, 12)
         val tasks = listOf(task("a", "2026-12-27"), task("b", "2027-01-02"), task("c", "2027-01-20"))
         val got = groups(tasks, now = december)
-        assertEquals(listOf("Dec 27 – Jan 2", "2027"), got.map { it.title })
-        assertEquals(listOf(false, true), got.map { it.showYear })
+        assertEquals(listOf("December 27 – January 2", "January 2027"), got.map { it.title })
+        assertEquals(listOf(false, false), got.map { it.showYear })
     }
 
     @Test
     fun onlyYearGroupsShowTheYearOnRows() {
-        val got = groups(listOf(task("a", "2026-12-31"), task("b", "2027-02-03")))
-        assertEquals(listOf(false, true), got.map { it.showYear })
+        val got = groups(listOf(task("a", "2026-12-31"), task("b", "2027-02-03"), task("c", "2028-02-03")))
+        assertEquals(listOf("December", "February 2027", "2028"), got.map { it.title })
+        assertEquals(listOf(false, false, true), got.map { it.showYear })
     }
 }

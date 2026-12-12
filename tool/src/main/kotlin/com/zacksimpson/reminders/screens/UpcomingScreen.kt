@@ -141,7 +141,7 @@ class UpcomingScreen(
                                     groups.forEachIndexed { index, group ->
                                         LightText(
                                             text = group.title,
-                                            variant = LightTextVariant.Paragraph,
+                                            variant = LightTextVariant.Detail,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(
