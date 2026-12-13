@@ -19,6 +19,10 @@ Organize tasks into lists, add due dates and times, check things off as you go, 
 * Set recurring reminders for routine tasks
 * Alerts at a task's due time open the tool so you can complete it or remind yourself later, plus an optional morning summary
 
+![Reminders on the Light Phone III](assets/images/light-phone.jpg)
+
+*Image credit: Light (thanks for this!)*
+
 ---
 
 ## Data and privacy
