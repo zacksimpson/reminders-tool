@@ -119,23 +119,15 @@ class RemindersRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    suspend fun moveListUp(id: String) = reorderList(id, -1)
-    suspend fun moveListDown(id: String) = reorderList(id, +1)
-
-    /** persists the reordered active-list array as one field on Settings, a single
-     *  write no matter how many lists exist, matching reminders-web's `reorderLists()`
+    /** persists the order of the active lists as one field on Settings, a single write no
+     *  matter how many lists exist, matching reminders-web's `reorderLists()`
      *  (LIST_TASK_ORDER_MIGRATION.md). individual list docs' own `order` field is left
      *  untouched; it only remains as the fallback sort key for ids not yet in the array. */
-    private suspend fun reorderList(id: String, direction: Int) {
+    suspend fun setListOrder(ids: List<String>) {
         dataStore.edit { p ->
             val settings = p.readSettings()
-            val active = p.readLists().filterNot { it.deleted }
-            val sorted = RemindersLogic.applyOrder(active, ReminderList::id, settings.listOrder) { it.order }
-            val idx = sorted.indexOfFirst { it.id == id }
-            val target = idx + direction
-            if (idx < 0 || target < 0 || target >= sorted.size) return@edit
-            val reordered = sorted.toMutableList().apply { add(target, removeAt(idx)) }
-            p.writeSettings(settings.copy(listOrder = reordered.map { it.id }, updatedAt = now()))
+            if (settings.listOrder == ids) return@edit
+            p.writeSettings(settings.copy(listOrder = ids, updatedAt = now()))
         }
     }
 

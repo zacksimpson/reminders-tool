@@ -16,11 +16,12 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.reminders.data.Task
 import com.zacksimpson.reminders.data.formatDate
+import com.zacksimpson.reminders.data.formatDisplayDate
 import com.zacksimpson.reminders.data.formatRecurrence
 import com.zacksimpson.reminders.data.formatTime
 import com.zacksimpson.reminders.data.isOverdue
 
-private fun buildMeta(task: Task, listTitle: String): String {
+private fun buildMeta(task: Task, listTitle: String, showYear: Boolean): String {
     val subtaskCount = task.subtasks.size
     val subtaskLabel = if (subtaskCount > 0) {
         "$subtaskCount " + if (subtaskCount == 1) "Subtask" else "Subtasks"
@@ -29,7 +30,7 @@ private fun buildMeta(task: Task, listTitle: String): String {
     }
     return listOfNotNull(
         listTitle,
-        task.date?.let(::formatDate),
+        task.date?.let { if (showYear) formatDisplayDate(it) else formatDate(it) },
         task.time?.let { formatTime(it) },
         subtaskLabel,
     ).joinToString(" · ")
@@ -49,6 +50,8 @@ fun TaskRowView(
     onPress: () -> Unit,
     onLongPress: (() -> Unit)? = null,
     dimmed: Boolean = false,
+    // adds the year to the date, for tasks far enough out that it isn't obvious
+    showYear: Boolean = false,
     isReordering: Boolean = false,
     isFirst: Boolean = false,
     isLast: Boolean = false,
@@ -57,7 +60,7 @@ fun TaskRowView(
     modifier: Modifier = Modifier,
 ) {
     val overdue = isOverdue(task.date, task.time) && !task.completed
-    val meta = buildMeta(task, listTitle)
+    val meta = buildMeta(task, listTitle, showYear)
     val recurrenceLabel = task.recurrence?.let(::formatRecurrence)
 
     Row(
