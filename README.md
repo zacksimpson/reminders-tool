@@ -13,13 +13,12 @@ Organize tasks into lists, add due dates and times, check things off as you go, 
 ## Features
 
 * Organize tasks into multiple lists
-* Add due dates and times to any task
-* Today view shows only tasks due today
-* Subtasks on any task, including when adding a new task
-* Completed tasks move to a collapsible group at the bottom
-* Long-press a list to rename, reorder, clear completed, or delete it
+* Add due dates, times and subtasks to any task
 * Set recurring reminders for routine tasks
-* Alerts at a task's due time open the tool so you can complete it or remind yourself later, plus an optional morning summary
+* Today view shows all tasks due today
+* View all your time-bound tasks in one place in the Upcoming list
+* Get alerts at a task's due time, as well as an optional morning summary alert
+* Manage your tasks from anywhere by connecting to the desktop companion, [Reminders Web](https://github.com/zacksimpson/reminders-web)
 
 ![Reminders screenshots](assets/images/example.png)
 
