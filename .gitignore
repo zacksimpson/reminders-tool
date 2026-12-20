@@ -18,3 +18,4 @@ local.properties
 /node_modules/
 /expo-env.d.ts
 .env.local
+__pycache__/

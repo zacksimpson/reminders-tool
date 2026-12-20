@@ -77,6 +77,11 @@ data class Task(
     // decode, treated as "unmodified since creation."
     override val updatedAt: Long = createdAt,
     override val deleted: Boolean = false,
+    // EventKit id of the matching Apple Reminders item, written by the desktop
+    // bridge in apple-reminders-bridge/ (the phone itself cannot talk to Apple
+    // Reminders). null when the task has no Apple counterpart (yet). old JSON
+    // without this field still decodes, same as the sync fields above.
+    val appleReminderId: String? = null,
 ) : SyncableDocument, SoftDeletable
 
 @Serializable

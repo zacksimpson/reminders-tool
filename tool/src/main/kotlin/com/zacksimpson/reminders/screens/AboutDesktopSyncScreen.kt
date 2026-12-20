@@ -64,6 +64,12 @@ class AboutDesktopSyncScreen(
                         InfoParagraph("Then sign in to that same account here under Settings → Account.")
                         InfoParagraph(
                             "Automatic syncing happens whenever you open the app.",
+                        )
+                        InfoParagraph(
+                            "On a Mac, the optional bridge in this project's " +
+                                "apple-reminders-bridge folder can sync this same account " +
+                                "with Apple Reminders, so tasks also show up in " +
+                                "Reminders on your other Apple devices.",
                             bottomPadding = 0f,
                         )
                     }
