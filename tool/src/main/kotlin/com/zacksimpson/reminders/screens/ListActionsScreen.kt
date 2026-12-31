@@ -23,6 +23,7 @@ import com.thelightphone.sdk.ui.LightTopBarCenter
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.reminders.DataState
+import com.zacksimpson.reminders.data.ReminderListType
 import com.zacksimpson.reminders.data.RemindersRepository
 import com.zacksimpson.reminders.dataStateIn
 import com.zacksimpson.reminders.ui.ConfirmScreen
@@ -59,6 +60,14 @@ class ListActionsViewModel(
         }
     }
 
+    fun setListType(type: ReminderListType) {
+        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            withContext(NonCancellable) {
+                repo.setListType(listId, type)
+            }
+        }
+    }
+
     fun clearCompleted() {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             withContext(NonCancellable) {
@@ -77,7 +86,7 @@ class ListActionsViewModel(
 }
 
 /**
- * long-press action sheet for a list: Rename, Reorder Lists, Clear Completed, Delete.
+ * long-press action sheet for a list: Rename, List Type, Reorder Lists, Clear Completed, Delete.
  */
 class ListActionsScreen(
     sealedActivity: SealedLightActivity,
@@ -117,6 +126,20 @@ class ListActionsScreen(
                             screenFactory = { TextEditorScreen(it, TextEditorRequest("Rename", listTitle)) },
                             resultCallback = { text ->
                                 viewModel.rename(text)
+                                goBack(null)
+                            },
+                        )
+                    },
+                )
+                ActionRow(
+                    text = "List Type",
+                    onClick = {
+                        navigateTo(
+                            screenFactory = {
+                                OptionPickerScreen(it, "List type", LIST_TYPE_OPTIONS, list?.type?.name?.lowercase() ?: "list")
+                            },
+                            resultCallback = { key -> 
+                                viewModel.setListType(reminderListTypeFromKey(key))
                                 goBack(null)
                             },
                         )

@@ -38,6 +38,7 @@ import com.zacksimpson.reminders.data.formatDisplayDate
 import com.zacksimpson.reminders.data.formatRecurrence
 import com.zacksimpson.reminders.data.formatTime
 import com.zacksimpson.reminders.data.generateId
+import com.zacksimpson.reminders.data.isGroceryList
 import com.zacksimpson.reminders.dataStateIn
 import com.zacksimpson.reminders.ui.ClearableField
 import com.zacksimpson.reminders.ui.RemindersTheme
@@ -211,7 +212,7 @@ class AddTaskScreen(
             ) {
                 LightTopBar(
                     leftButton = if (isModal) null else LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(null) }),
-                    center = LightTopBarCenter.Text("New Task"),
+                    center = LightTopBarCenter.Text("New task"),
                     rightButton = if (reorderingSubtasks) {
                         LightBarButton.Text("DONE", onClick = viewModel.subtaskUi::stopReorder)
                     } else if (!isModal && title.isNotBlank()) {
@@ -295,6 +296,7 @@ class AddTaskScreen(
 
                     SubtasksSection(
                         subtasks = subtasks,
+                        crossOffCompleted = lists.firstOrNull { it.id == listId }?.isGroceryList() ?: false,
                         onAdd = {
                             navigateTo(
                                 screenFactory = { TextEditorScreen(it, TextEditorRequest("Subtask")) },

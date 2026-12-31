@@ -51,10 +51,13 @@ class SubtaskUiState {
 }
 
 /** subtasks list + add button, shared by Add Task (draft) and Task Detail (live).
- *  long-press reorders, swipe a row left to reveal its delete icon, right to hide it. */
+ *  long-press reorders, swipe a row left to reveal its delete icon, right to hide it.
+ *  [crossOffCompleted] renders checked subtasks struck-through at full opacity, like crossing
+ *  items off a shopping list, instead of the usual dim. */
 @Composable
 fun SubtasksSection(
     subtasks: List<Subtask>,
+    crossOffCompleted: Boolean = false,
     onAdd: () -> Unit,
     onRename: (Subtask) -> Unit,
     onToggle: (String) -> Unit,
@@ -79,6 +82,7 @@ fun SubtasksSection(
             key(subtask.id) {
                 SubtaskRow(
                     subtask = subtask,
+                    crossOffCompleted = crossOffCompleted,
                     reordering = reordering,
                     revealed = subtask.id == revealedId,
                     isFirst = index == 0,
@@ -121,6 +125,7 @@ fun SubtasksSection(
 @Composable
 private fun SubtaskRow(
     subtask: Subtask,
+    crossOffCompleted: Boolean,
     reordering: Boolean,
     revealed: Boolean,
     isFirst: Boolean,
@@ -178,14 +183,15 @@ private fun SubtaskRow(
                         top = 0.785f.gridUnitsAsDp(),
                         bottom = 0.1f.gridUnitsAsDp(),
                     )
-                    .alpha(if (subtask.completed) 0.4f else 1f),
+                    .alpha(if (subtask.completed && !crossOffCompleted) 0.4f else 1f),
             )
         }
         LightText(
+            strikethrough = subtask.completed && crossOffCompleted,
             text = subtask.title,
             variant = LightTextVariant.Paragraph,
             modifier = Modifier
-                .weight(1f)
+                .alpha(if (subtask.completed && !crossOffCompleted) 0.4f else 1f)
                 .combinedClickable(
                     enabled = !reordering,
                     onClick = onRename,
@@ -194,7 +200,7 @@ private fun SubtaskRow(
                 // replaces the left margin the checkbox normally provides, same as
                 // TaskRowView does while reordering.
                 .padding(start = if (reordering || showDelete) 1f.gridUnitsAsDp() else 0.dp, top = 0.65f.gridUnitsAsDp(), bottom = 0.65f.gridUnitsAsDp())
-                .alpha(if (subtask.completed) 0.4f else 1f),
+                .weight(1f),
         )
         if (reordering) {
             SubtaskReorderArrows(isFirst = isFirst, isLast = isLast, onMoveUp = onMoveUp, onMoveDown = onMoveDown)

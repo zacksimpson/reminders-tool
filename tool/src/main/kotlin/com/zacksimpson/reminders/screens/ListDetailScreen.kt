@@ -186,7 +186,7 @@ class ListDetailScreen(
                                         onMoveDown = { viewModel.moveTaskDown(task.id) },
                                     )
                                 }
-
+                                // Note to consider changing the alpha for grocery lists
                                 if (completed.isNotEmpty()) {
                                     LightText(
                                         text = "Completed (${completed.size})",
