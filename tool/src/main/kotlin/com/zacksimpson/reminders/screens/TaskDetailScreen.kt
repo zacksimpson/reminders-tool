@@ -39,6 +39,7 @@ import com.zacksimpson.reminders.data.Task
 import com.zacksimpson.reminders.data.formatDisplayDate
 import com.zacksimpson.reminders.data.formatRecurrence
 import com.zacksimpson.reminders.data.formatTime
+import com.zacksimpson.reminders.data.isGroceryList
 import com.zacksimpson.reminders.dataStateIn
 import com.zacksimpson.reminders.ui.ClearableField
 import com.zacksimpson.reminders.ui.ConfirmScreen
@@ -316,6 +317,11 @@ class TaskDetailScreen(
 
                         SubtasksSection(
                             subtasks = liveTask?.subtasks.orEmpty(),
+                            // subtasks are live, so the check-off follows the task's current list,
+                            // not the unsaved list pick in the field above.
+                            crossOffCompleted = liveTask?.listId
+                                ?.let { id -> lists.firstOrNull { it.id == id }?.isGroceryList() }
+                                ?: false,
                             onAdd = {
                                 navigateTo(
                                     screenFactory = { TextEditorScreen(it, TextEditorRequest("Subtask")) },

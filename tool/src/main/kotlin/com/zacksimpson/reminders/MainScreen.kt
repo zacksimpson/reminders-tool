@@ -44,6 +44,7 @@ import com.zacksimpson.reminders.data.authStateIn
 import com.zacksimpson.reminders.data.listEntries
 import com.zacksimpson.reminders.data.moveEntry
 import com.zacksimpson.reminders.screens.AccountScreen
+import com.zacksimpson.reminders.screens.AddListScreen
 import com.zacksimpson.reminders.screens.AddTaskScreen
 import com.zacksimpson.reminders.screens.ListAction
 import com.zacksimpson.reminders.screens.ListActionsScreen
@@ -61,8 +62,6 @@ import com.zacksimpson.reminders.screens.TodayTab
 import com.zacksimpson.reminders.screens.UpcomingScreen
 import com.zacksimpson.reminders.screens.timeFormatKey
 import com.zacksimpson.reminders.ui.RemindersTheme
-import com.zacksimpson.reminders.ui.TextEditorRequest
-import com.zacksimpson.reminders.ui.TextEditorScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -202,10 +201,6 @@ class MainViewModel(
         selectedTab.value = tab
     }
 
-    fun addList(title: String) {
-        viewModelScope.launch { repo.addList(title) }
-    }
-
     fun toggleTask(id: String) {
         viewModelScope.launch { repo.toggleTask(id) }
     }
@@ -305,12 +300,7 @@ class MainScreen(sealedActivity: SealedLightActivity) :
                             state = dataState,
                             isReordering = listsReordering,
                             onAddList = {
-                                navigateTo(
-                                    screenFactory = { TextEditorScreen(it, TextEditorRequest("New list")) },
-                                    resultCallback = { name ->
-                                        name.trim().takeIf(String::isNotEmpty)?.let(viewModel::addList)
-                                    },
-                                )
+                                navigateTo(screenFactory = { AddListScreen(it) })
                             },
                             onLongPressUpcoming = { viewModel.startListsReordering() },
                             onOpenUpcoming = {

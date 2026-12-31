@@ -93,10 +93,24 @@ class RemindersRepository(private val dataStore: DataStore<Preferences>) {
 
     // ── list operations ────────────────────────────────────────────────────────
 
-    suspend fun addList(title: String) {
+    suspend fun addList(title: String, type: ReminderListType = ReminderListType.LIST): ReminderList {
+        lateinit var created: ReminderList
         dataStore.edit { p ->
             val lists = p.readLists()
-            p.writeLists(lists + ReminderList(generateId(), title, now(), lists.size))
+            created = ReminderList(generateId(), title, now(), lists.size, type = type)
+            p.writeLists(lists + created)
+        }
+        return created
+    }
+
+    suspend fun setListType(id: String, type: ReminderListType) {
+        dataStore.edit { p -> 
+            p.writeLists(
+                p.readLists().map {
+                    if (it.id == id) it.copy(type = type, updatedAt = now())
+                    else it
+                },
+            )
         }
     }
 

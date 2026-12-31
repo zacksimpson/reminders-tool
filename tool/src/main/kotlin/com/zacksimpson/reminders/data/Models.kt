@@ -80,6 +80,12 @@ data class Task(
 ) : SyncableDocument, SoftDeletable
 
 @Serializable
+enum class ReminderListType {
+    @SerialName("grocery") GROCERY,
+    @SerialName("list") LIST,
+}
+
+@Serializable
 data class ReminderList(
     override val id: String,
     val title: String,
@@ -93,6 +99,7 @@ data class ReminderList(
     // reorder instead of rewriting each task's own `order` (LIST_TASK_ORDER_MIGRATION.md
     // in reminders-web). null/empty means "fall back to `order`", see RemindersLogic.applyOrder.
     val taskOrder: List<String>? = null,
+    val type: ReminderListType = ReminderListType.LIST,
 ) : SyncableDocument, SoftDeletable
 
 @Serializable
@@ -128,3 +135,7 @@ fun formatRecurrence(r: Recurrence): String {
     val label = if (r.interval == 1) unit else "${unit}s"
     return "Every ${r.interval} $label"
 }
+
+/** lists explicitly typed [ReminderListType.GROCERY] — completed subtasks of tasks in
+ *  these lists render struck-through, like crossing items off a shopping list. */
+fun ReminderList.isGroceryList(): Boolean = type == ReminderListType.GROCERY
